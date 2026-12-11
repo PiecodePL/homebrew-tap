@@ -5,8 +5,8 @@ class CodexAiCenter < Formula
   homepage "https://chat.piecode.pl/console/codex-onboarding"
 
   on_arm do
-    url "https://github.com/PiecodePL/homebrew-tap/releases/download/codex-ai-center-v0.1.85/codex_ai_center_client-0.1.85-py3-none-any.whl"
-    sha256 "71d85bba1b6ff43c76570a4aee1d2f0cb4d20d46e0929f9f73dc6c53b63413ec"
+    url "https://github.com/PiecodePL/homebrew-tap/releases/download/codex-ai-center-v0.1.86/codex_ai_center_client-0.1.86-py3-none-any.whl"
+    sha256 "11d66120de4117afa72981eb2ffd0e319f3cca288960a7219be04b4f4d128c7d"
     depends_on "tmux"
   end
 
@@ -164,6 +164,18 @@ class CodexAiCenter < Formula
     stock_version = Hardware::CPU.arm? ? "0.172.0" : "0.159.3"
     assert_equal "codex-cli #{stock_version}\n", shell_output("#{bin}/codex-ai-center-stock --version")
     assert_path_exists libexec/"bin/codex-ai-center-stock"
+    if version >= Version.new("0.1.86")
+      system libexec/"bin/python", "-I", "-c", <<~PYTHON
+        import json
+        from ai_center.runtime import codex_transparent_client as c
+        model = json.loads(c.managed_codex_model_catalog_from_binary(
+            codex_binary="#{libexec}/bin/codex-ai-center-stock",
+            model="gpt-6.3-astra", source_model="gpt-6.3-astra"))["models"][0]
+        assert model["slug"] == "gpt-6.3-astra"
+        assert model["context_window"] == 204000
+        assert [x["effort"] for x in model["supported_reasoning_levels"]] == ["low", "medium", "high", "xhigh", "max"]
+      PYTHON
+    end
     if version >= Version.new("0.1.74")
       system libexec/"bin/python", "-I", "-c", <<~PYTHON
         import tomllib
@@ -201,8 +213,8 @@ class CodexAiCenter < Formula
         system libexec/"bin/python", "-I", "-c", <<~PYTHON
           from ai_center.runtime.codex_native_model import native_claude_descriptor
           model = native_claude_descriptor("claude-opus-5-5", "Opus")
-          assert model["context_window"] == model["max_context_window"] == 150000
-          assert model["auto_compact_token_limit"] == 120000
+          assert model["context_window"] == model["max_context_window"] == #{version >= Version.new("0.1.86") ? 200000 : 150000}
+          assert model["auto_compact_token_limit"] == #{version >= Version.new("0.1.86") ? 170000 : 120000}
         PYTHON
       end
       if version >= Version.new("0.1.41")
