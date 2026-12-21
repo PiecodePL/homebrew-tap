@@ -5,8 +5,8 @@ class CodexAiCenter < Formula
   homepage "https://chat.piecode.pl/console/codex-onboarding"
 
   on_arm do
-    url "https://github.com/PiecodePL/homebrew-tap/releases/download/codex-ai-center-v0.1.86/codex_ai_center_client-0.1.86-py3-none-any.whl"
-    sha256 "11d66120de4117afa72981eb2ffd0e319f3cca288960a7219be04b4f4d128c7d"
+    url "https://github.com/PiecodePL/homebrew-tap/releases/download/codex-ai-center-v0.1.87/codex_ai_center_client-0.1.87-py3-none-any.whl"
+    sha256 "4f83a77e2e07f468435abd2cffce915486f71fe47985e57e1018a0cfb20262c3"
     depends_on "tmux"
   end
 
@@ -164,6 +164,11 @@ class CodexAiCenter < Formula
     stock_version = Hardware::CPU.arm? ? "0.172.0" : "0.159.3"
     assert_equal "codex-cli #{stock_version}\n", shell_output("#{bin}/codex-ai-center-stock --version")
     assert_path_exists libexec/"bin/codex-ai-center-stock"
+    if version >= Version.new("0.1.87")
+      assert_path_exists libexec/"share/codex-ai-center/skills/ai-center-video/SKILL.md"
+      assert_match "--info", shell_output("#{bin}/codex-ai-center video --help")
+      assert_match "--reasoning-effort", shell_output("#{bin}/codex-ai-center remote restart --help")
+    end
     if version >= Version.new("0.1.86")
       system libexec/"bin/python", "-I", "-c", <<~PYTHON
         import json
