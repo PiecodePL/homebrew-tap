@@ -5,8 +5,8 @@ class CodexAiCenter < Formula
   homepage "https://chat.piecode.pl/console/codex-onboarding"
 
   on_arm do
-    url "https://github.com/PiecodePL/homebrew-tap/releases/download/codex-ai-center-v0.1.89/codex_ai_center_client-0.1.89-py3-none-any.whl"
-    sha256 "f55d678617aff058116f3da8e760ba895020a1314908050a2fae1e02b17a6c62"
+    url "https://github.com/PiecodePL/homebrew-tap/releases/download/codex-ai-center-v0.1.90/codex_ai_center_client-0.1.90-py3-none-any.whl"
+    sha256 "994db239fec39a4f16c74a708160f0f2248c19220cd7631d0498312f40b67e92"
     depends_on "tmux"
   end
 
